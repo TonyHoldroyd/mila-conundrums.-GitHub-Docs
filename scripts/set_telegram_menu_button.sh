@@ -2,31 +2,13 @@
 set -euo pipefail
 
 # --- Top Configuration ---
-# Replace "YOUR_ACTUAL_GITHUB_USERNAME" with your GitHub account name,
-# or set to "auto" after running `gh auth login`.
 GITHUB_USER="TonyHoldroyd"
-REPO_NAME="${REPO_NAME:-mila-conundrums}"
+REPO_NAME="mila-conundrums.-GitHub-Docs"
+MINI_APP_URL="https://${GITHUB_USER}.github.io/${REPO_NAME}/app/index.html"
 
 BUTTON_TEXT="${BUTTON_TEXT:-Conundrum}"
 BOT_TOKEN="${1:-${TELEGRAM_BOT_TOKEN:-}}"
 CHAT_ID="${2:-${CHAT_ID:-}}"
-
-if [[ "${GITHUB_USER}" == "auto" || -z "${GITHUB_USER}" ]]; then
-  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-    DETECTED_USER="$(gh api user -q .login 2>/dev/null || true)"
-    if [ -n "${DETECTED_USER}" ]; then
-      GITHUB_USER="${DETECTED_USER}"
-      echo "Detected GitHub username via gh: ${GITHUB_USER}"
-    fi
-  fi
-fi
-
-if [[ -z "${GITHUB_USER}" || "${GITHUB_USER}" == "auto" || "${GITHUB_USER}" == "YOUR_ACTUAL_GITHUB_USERNAME" || "${GITHUB_USER}" == "YOUR_GITHUB_USERNAME" ]]; then
-  echo "Error: set GITHUB_USER at the top of set_telegram_menu_button.sh or run 'gh auth login'." >&2
-  exit 1
-fi
-
-MINI_APP_URL="https://${GITHUB_USER}.github.io/${REPO_NAME}/app/index.html"
 
 if [[ -z "${BOT_TOKEN}" || "${BOT_TOKEN}" == "YOUR_TELEGRAM_BOT_TOKEN" ]]; then
   echo "Error: pass your real Telegram bot token from @BotFather." >&2
