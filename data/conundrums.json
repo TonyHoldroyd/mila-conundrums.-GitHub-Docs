@@ -16,9 +16,10 @@
     "question_uk": "Чим більше мене, тим менше ти бачиш. Що я?",
     "answer_en": "Darkness",
     "answer_uk": "Темрява",
-    "audio_q_en": "",
-    "audio_q_uk": "",
-    "audio_a_uk": ""
+    "audio_q_en": "../audio/q2_en.mp3",
+    "audio_q_uk": "../audio/q2_uk.mp3",
+    "audio_a_uk": "../audio/a2_uk.mp3",
+    "audio_a_en": "../audio/a2_en.mp3"
   },
   {
     "id": 3,
@@ -26,8 +27,9 @@
     "question_uk": "Що має міста, але без будинків; ліси, але без дерев; і воду, але без риби?",
     "answer_en": "A map",
     "answer_uk": "Карта",
-    "audio_q_en": "",
-    "audio_q_uk": "",
-    "audio_a_uk": ""
+    "audio_q_en": "../audio/q3_en.mp3",
+    "audio_q_uk": "../audio/q3_uk.mp3",
+    "audio_a_uk": "../audio/a3_uk.mp3",
+    "audio_a_en": "../audio/a3_en.mp3"
   }
 ]

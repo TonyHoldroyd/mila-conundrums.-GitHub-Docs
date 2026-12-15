@@ -493,7 +493,7 @@
 
       if (items.length > 0) {
         const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
-        currentIndex = dayOfYear % items.length;
+        currentIndex = (() => { const p = new URLSearchParams(window.location.search).get('id'); const n = p ? parseInt(p, 10) : 1; return (Number.isInteger(n) && n >= 1 && n <= conundrums.length) ? n - 1 : 0; })();
         displayItem(currentIndex);
       }
     }
@@ -552,14 +552,14 @@
 
     function nextConundrum() {
       if (!items.length) return;
-      currentIndex = (currentIndex + 1) % items.length;
+      currentIndex = (() => { const p = new URLSearchParams(window.location.search).get('id'); const n = p ? parseInt(p, 10) : 1; return (Number.isInteger(n) && n >= 1 && n <= conundrums.length) ? n - 1 : 0; })();
       displayItem(currentIndex);
       resetNotes();
     }
 
     function prevConundrum() {
       if (!items.length) return;
-      currentIndex = (currentIndex - 1 + items.length) % items.length;
+      currentIndex = (() => { const p = new URLSearchParams(window.location.search).get('id'); const n = p ? parseInt(p, 10) : 1; return (Number.isInteger(n) && n >= 1 && n <= conundrums.length) ? n - 1 : 0; })();
       displayItem(currentIndex);
       resetNotes();
     }
@@ -567,5 +567,191 @@
     renderDates();
     loadConundrums();
   </script>
+<!-- === CONUNDRUMS_ANSWER_CONFETTI_V1 === -->
+<style>
+  /* === CONUNDRUMS_ANSWER_CONFETTI_V1 === */
+  #answer-confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+  }
+</style>
+<canvas id="answer-confetti-canvas" aria-hidden="true"></canvas>
+<script>
+  (() => {
+    const canvas = document.getElementById("answer-confetti-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const COLORS = ["#22c55e", "#f59e0b", "#3b82f6", "#ec4899", "#a855f7", "#fde047"];
+
+    let particles = [];
+    let animId = null;
+    let lastBurstAt = 0;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function getBurstOrigin() {
+      const thirdNote =
+        document.querySelector('[data-step="3"], [data-note="3"], .postit-3, .note-3, .answer-note, #answer-note') ||
+        Array.from(document.querySelectorAll('[class*="note"], [class*="postit"], [class*="card"], [class*="answer"]')).pop();
+
+      if (thirdNote) {
+        const rect = thirdNote.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          return {
+            x: rect.left + rect.width * 0.5,
+            y: rect.top + rect.height * 0.35,
+          };
+        }
+      }
+      return {
+        x: window.innerWidth * 0.5,
+        y: window.innerHeight * 0.55,
+      };
+    }
+
+    function spawnBurst(originX, originY, count = 85) {
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.15;
+        const speed = 4.5 + Math.random() * 8.5;
+        particles.push({
+          x: originX + (Math.random() - 0.5) * 36,
+          y: originY + (Math.random() - 0.5) * 18,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.2,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          color: COLORS[i % COLORS.length],
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          gravity: 0.22 + Math.random() * 0.08,
+          drag: 0.985,
+          wobble: Math.random() * Math.PI * 2,
+          wobbleSpeed: 0.08 + Math.random() * 0.08,
+          alpha: 1,
+          decay: 0.008 + Math.random() * 0.007,
+        });
+      }
+    }
+
+    function stepFrame() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      const next = [];
+      for (const p of particles) {
+        p.wobble += p.wobbleSpeed;
+        p.vx *= p.drag;
+        p.vy = p.vy * p.drag + p.gravity;
+        p.x += p.vx + Math.sin(p.wobble) * 1.1;
+        p.y += p.vy;
+        p.rotation += p.vRot;
+        p.alpha -= p.decay;
+
+        if (p.alpha > 0.02 && p.y < window.innerHeight + 40) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+          ctx.restore();
+          next.push(p);
+        }
+      }
+
+      particles = next;
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(stepFrame);
+      } else {
+        animId = null;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      }
+    }
+
+    window.triggerAnswerConfetti = function triggerAnswerConfetti(customOrigin) {
+      const now = Date.now();
+      if (now - lastBurstAt < 250) return;
+      lastBurstAt = now;
+
+      resizeCanvas();
+      const origin = customOrigin || getBurstOrigin();
+      spawnBurst(origin.x, origin.y, 90);
+      if (!animId) {
+        animId = requestAnimationFrame(stepFrame);
+      }
+    };
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    // Hook clicks on buttons/elements associated with revealing the 3rd note / answer
+    document.addEventListener("click", (ev) => {
+      const target = ev.target.closest("button, [role='button'], .note, .postit, [data-step], [data-note]");
+      if (!target) return;
+
+      const label = (
+        (target.dataset.step || "") + " " +
+        (target.dataset.note || "") + " " +
+        (target.id || "") + " " +
+        (target.className || "") + " " +
+        (target.textContent || "")
+      ).toLowerCase();
+
+      const isThirdOrAnswer =
+        target.matches('[data-step="3"], [data-note="3"], .reveal-answer, #reveal-answer, .show-answer') ||
+        /(3|third|answer|відповідь|reveal)/.test(label);
+
+      if (isThirdOrAnswer) {
+        const rect = target.getBoundingClientRect();
+        const origin =
+          rect.width > 0 && rect.height > 0
+            ? { x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.3 }
+            : undefined;
+        setTimeout(() => window.triggerAnswerConfetti(origin), 80);
+      }
+    });
+
+    // Also observe DOM mutations in case the 3rd Post-it note becomes visible/revealed programmatically
+    const observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        const el = m.target instanceof Element ? m.target : null;
+        if (!el) continue;
+
+        const isAnswerEl =
+          el.matches('[data-step="3"], [data-note="3"], .postit-3, .note-3, .answer-note, #answer-note, .answer') ||
+          /answer|third|note-?3|step-?3/i.test(`${el.id} ${el.className}`);
+
+        if (!isAnswerEl) continue;
+
+        const style = window.getComputedStyle(el);
+        const isVisible =
+          style.display !== "none" &&
+          style.visibility !== "hidden" &&
+          parseFloat(style.opacity || "1") > 0.1 &&
+          !el.classList.contains("hidden") &&
+          !el.classList.contains("is-hidden");
+
+        if (isVisible && el.getBoundingClientRect().height > 10) {
+          window.triggerAnswerConfetti();
+          break;
+        }
+      }
+    });
+
+    observer.observe(document.body, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ["class", "style", "hidden", "aria-hidden", "data-revealed", "data-visible"],
+    });
+  })();
+</script>
 </body>
 </html>
