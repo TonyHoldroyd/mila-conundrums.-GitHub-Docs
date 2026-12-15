@@ -31,5 +31,137 @@
     "audio_q_uk": "../audio/q3_uk.mp3",
     "audio_a_uk": "../audio/a3_uk.mp3",
     "audio_a_en": "../audio/a3_en.mp3"
+  },
+  {
+    "id": 4,
+    "question_en": "The more of this there is, the less you see. What is it?",
+    "question_uk": "Чим більше цього є, тим менше ти бачиш. Що це?",
+    "answer_en": "Darkness",
+    "answer_uk": "Темрява",
+    "audio_q_en": "../audio/q4_en.mp3",
+    "audio_q_uk": "../audio/q4_uk.mp3",
+    "audio_a_en": "../audio/a4_en.mp3",
+    "audio_a_uk": "../audio/a4_uk.mp3"
+  },
+  {
+    "id": 5,
+    "question_en": "What has keys that open no locks, space, and no room, and lets you enter without going inside?",
+    "question_uk": "Що має клавіші, які не відчиняють замків, має пробіл, але не має кімнати, і дозволяє увійти, не заходячи всередину?",
+    "answer_en": "A keyboard",
+    "answer_uk": "Клавіатура",
+    "audio_q_en": "../audio/q5_en.mp3",
+    "audio_q_uk": "../audio/q5_uk.mp3",
+    "audio_a_en": "../audio/a5_en.mp3",
+    "audio_a_uk": "../audio/a5_uk.mp3"
+  },
+  {
+    "id": 6,
+    "question_en": "What gets wetter the more it dries?",
+    "question_uk": "Що стає мокрішим, чим більше сушить?",
+    "answer_en": "A towel",
+    "answer_uk": "Рушник",
+    "audio_q_en": "../audio/q6_en.mp3",
+    "audio_q_uk": "../audio/q6_uk.mp3",
+    "audio_a_en": "../audio/a6_en.mp3",
+    "audio_a_uk": "../audio/a6_uk.mp3"
+  },
+  {
+    "id": 7,
+    "question_en": "I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What am I?",
+    "question_uk": "У мене є міста, але немає будинків. У мене є гори, але немає дерев. У мене є вода, але немає риби. Що я?",
+    "answer_en": "A map",
+    "answer_uk": "Карта",
+    "audio_q_en": "../audio/q7_en.mp3",
+    "audio_q_uk": "../audio/q7_uk.mp3",
+    "audio_a_en": "../audio/a7_en.mp3",
+    "audio_a_uk": "../audio/a7_uk.mp3"
+  },
+  {
+    "id": 8,
+    "question_en": "What has to be broken before you can use it?",
+    "question_uk": "Що потрібно розбити, перш ніж ти зможеш цим скористатися?",
+    "answer_en": "An egg",
+    "answer_uk": "Яйце",
+    "audio_q_en": "../audio/q8_en.mp3",
+    "audio_q_uk": "../audio/q8_uk.mp3",
+    "audio_a_en": "../audio/a8_en.mp3",
+    "audio_a_uk": "../audio/a8_uk.mp3"
+  },
+  {
+    "id": 9,
+    "question_en": "What can travel all around the world while staying in a corner?",
+    "question_uk": "Що може облетіти весь світ, залишаючись у кутку?",
+    "answer_en": "A postage stamp",
+    "answer_uk": "Поштова марка",
+    "audio_q_en": "../audio/q9_en.mp3",
+    "audio_q_uk": "../audio/q9_uk.mp3",
+    "audio_a_en": "../audio/a9_en.mp3",
+    "audio_a_uk": "../audio/a9_uk.mp3"
+  },
+  {
+    "id": 10,
+    "question_en": "I have branches, but no fruit, trunk, or leaves. What am I?",
+    "question_uk": "У мене є відділення та гілки, але немає ні плодів, ні стовбура, ні листя. Що я?",
+    "answer_en": "A bank",
+    "answer_uk": "Банк",
+    "audio_q_en": "../audio/q10_en.mp3",
+    "audio_q_uk": "../audio/q10_uk.mp3",
+    "audio_a_en": "../audio/a10_en.mp3",
+    "audio_a_uk": "../audio/a10_uk.mp3"
+  },
+  {
+    "id": 11,
+    "question_en": "What has a neck without a head, two arms without hands, and a body without legs?",
+    "question_uk": "Що має горловину без голови, два рукави без рук і тулуб без ніг?",
+    "answer_en": "A shirt",
+    "answer_uk": "Сорочка",
+    "audio_q_en": "../audio/q11_en.mp3",
+    "audio_q_uk": "../audio/q11_uk.mp3",
+    "audio_a_en": "../audio/a11_en.mp3",
+    "audio_a_uk": "../audio/a11_uk.mp3"
+  },
+  {
+    "id": 12,
+    "question_en": "Feed me and I live, yet give me a drink and I die. What am I?",
+    "question_uk": "Нагодуй мене — і я житиму, але дай мені напитися — і я помру. Що я?",
+    "answer_en": "Fire",
+    "answer_uk": "Вогонь",
+    "audio_q_en": "../audio/q12_en.mp3",
+    "audio_q_uk": "../audio/q12_uk.mp3",
+    "audio_a_en": "../audio/a12_en.mp3",
+    "audio_a_uk": "../audio/a12_uk.mp3"
+  },
+  {
+    "id": 13,
+    "question_en": "What has many teeth, yet cannot bite?",
+    "question_uk": "Що має багато зубців, але не може вкусити?",
+    "answer_en": "A comb",
+    "answer_uk": "Гребінець",
+    "audio_q_en": "../audio/q13_en.mp3",
+    "audio_q_uk": "../audio/q13_uk.mp3",
+    "audio_a_en": "../audio/a13_en.mp3",
+    "audio_a_uk": "../audio/a13_uk.mp3"
+  },
+  {
+    "id": 14,
+    "question_en": "What goes up and down without ever moving?",
+    "question_uk": "Що піднімається вгору і спускається вниз, ніколи не рухаючись з місця?",
+    "answer_en": "A staircase",
+    "answer_uk": "Сходи",
+    "audio_q_en": "../audio/q14_en.mp3",
+    "audio_q_uk": "../audio/q14_uk.mp3",
+    "audio_a_en": "../audio/a14_en.mp3",
+    "audio_a_uk": "../audio/a14_uk.mp3"
+  },
+  {
+    "id": 15,
+    "question_en": "I follow you all day long, yet vanish as soon as the sun goes down. What am I?",
+    "question_uk": "Я слідую за тобою цілий день, але зникаю, щойно заходить сонце. Що я?",
+    "answer_en": "Your shadow",
+    "answer_uk": "Твоя тінь",
+    "audio_q_en": "../audio/q15_en.mp3",
+    "audio_q_uk": "../audio/q15_uk.mp3",
+    "audio_a_en": "../audio/a15_en.mp3",
+    "audio_a_uk": "../audio/a15_uk.mp3"
   }
 ]
