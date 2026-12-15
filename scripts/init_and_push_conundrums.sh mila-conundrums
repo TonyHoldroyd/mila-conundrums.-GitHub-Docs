@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_ROOT="/home/tony/Documents/CM/M/Applications/Conundrums"
+REPO_NAME="${1:-${GITHUB_REPO_NAME:-mila-conundrums}}"
+REPO_VISIBILITY="${GITHUB_REPO_VISIBILITY:-public}"
+BRANCH="${GITHUB_PAGES_BRANCH:-main}"
+COMMIT_MSG="${2:-Add Mila Conundrums Mini App and Conundrum #1 audio}"
+
+if [ ! -d "${APP_ROOT}" ]; then
+  echo "Error: directory not found: ${APP_ROOT}" >&2
+  exit 1
+fi
+
+touch "${APP_ROOT}/.nojekyll"
+
+cd "${APP_ROOT}"
+
+# 1. Initialize Git repository if not already initialized
+if [ ! -d ".git" ]; then
+  git init -b "${BRANCH}"
+  echo "Initialized new Git repository on branch '${BRANCH}' in ${APP_ROOT}"
+fi
+
+# 2. Ensure git user.name and user.email are configured locally if unset
+if [ -z "$(git config user.name || true)" ]; then
+  git config user.name "Tony Holdroyd"
+fi
+if [ -z "$(git config user.email || true)" ]; then
+  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+    GH_LOGIN="$(gh api user -q .login)"
+    GH_ID="$(gh api user -q .id)"
+    git config user.email "${GH_ID}+${GH_LOGIN}@users.noreply.github.com"
+  else
+    git config user.email "tony@example.com"
+  fi
+fi
+
+# 3. Stage and commit files
+git add -A
+if ! git diff --cached --quiet; then
+  git commit -m "${COMMIT_MSG}"
+else
+  echo "Nothing new to commit."
+fi
+
+# 4. Connect remote and push (using GitHub CLI if authenticated, or HTTPS remote)
+if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+  GH_USER="$(gh api user -q .login)"
+  FULL_REPO="${GH_USER}/${REPO_NAME}"
+
+  if ! gh repo view "${FULL_REPO}" >/dev/null 2>&1; then
+    gh repo create "${FULL_REPO}" "--${REPO_VISIBILITY}" --source="${APP_ROOT}" --remote=origin --push
+  else
+    if ! git remote get-url origin >/dev/null 2>&1; then
+      git remote add origin "https://github.com/${FULL_REPO}.git"
+    fi
+    git push -u origin "${BRANCH}"
+  fi
+
+  # Enable GitHub Pages from branch root if not yet active
+  gh api -X POST "repos/${FULL_REPO}/pages" \
+    -f "source[branch]=${BRANCH}" \
+    -f "source[path]=/" >/dev/null 2>&1 || true
+
+  echo ""
+  echo "Pushed to https://github.com/${FULL_REPO}"
+  echo "GitHub Pages URL: https://${GH_USER}.github.io/${REPO_NAME}/app/index.html"
+else
+  if ! git remote get-url origin >/dev/null 2>&1; then
+    echo ""
+    echo "No 'origin' remote configured yet, and 'gh' is not authenticated."
+    echo "Run these commands with your GitHub username and repo:"
+    echo "  cd \"${APP_ROOT}\""
+    echo "  git remote add origin https://github.com/<YOUR_GITHUB_USERNAME>/${REPO_NAME}.git"
+    echo "  git push -u origin ${BRANCH}"
+  else
+    git push -u origin "${BRANCH}"
+    echo "Pushed to existing origin remote."
+  fi
+fi
