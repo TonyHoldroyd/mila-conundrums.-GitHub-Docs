@@ -1,0 +1,33 @@
+[
+  {
+    "id": 1,
+    "question_en": "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?",
+    "question_uk": "Я говорю без рота і чую без вух. Я не маю тіла, але оживаю від вітру. Що я?",
+    "answer_en": "An echo",
+    "answer_uk": "Луна",
+    "audio_q_en": "../audio/q1_en.mp3",
+    "audio_q_uk": "../audio/q1_uk.mp3",
+    "audio_a_uk": "../audio/a1_uk.mp3",
+    "audio_a_en": "../audio/a1_en.mp3"
+  },
+  {
+    "id": 2,
+    "question_en": "The more of me there is, the less you see. What am I?",
+    "question_uk": "Чим більше мене, тим менше ти бачиш. Що я?",
+    "answer_en": "Darkness",
+    "answer_uk": "Темрява",
+    "audio_q_en": "",
+    "audio_q_uk": "",
+    "audio_a_uk": ""
+  },
+  {
+    "id": 3,
+    "question_en": "What has cities, but no houses; forests, but no trees; and water, but no fish?",
+    "question_uk": "Що має міста, але без будинків; ліси, але без дерев; і воду, але без риби?",
+    "answer_en": "A map",
+    "answer_uk": "Карта",
+    "audio_q_en": "",
+    "audio_q_uk": "",
+    "audio_a_uk": ""
+  }
+]
