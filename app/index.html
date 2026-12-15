@@ -493,7 +493,7 @@
 
       if (items.length > 0) {
         const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
-        currentIndex = (() => { const p = new URLSearchParams(window.location.search).get('id'); const n = p ? parseInt(p, 10) : 1; return (Number.isInteger(n) && n >= 1 && n <= conundrums.length) ? n - 1 : 0; })();
+        currentIndex = (() => { const p = new URLSearchParams(window.location.search).get('id'); const n = p ? parseInt(p, 10) : 1; return (Number.isInteger(n) && n >= 1 && n <= items.length) ? n - 1 : 0; })();
         displayItem(currentIndex);
       }
     }
@@ -552,14 +552,14 @@
 
     function nextConundrum() {
       if (!items.length) return;
-      currentIndex = (() => { const p = new URLSearchParams(window.location.search).get('id'); const n = p ? parseInt(p, 10) : 1; return (Number.isInteger(n) && n >= 1 && n <= conundrums.length) ? n - 1 : 0; })();
+      currentIndex = (() => { const p = new URLSearchParams(window.location.search).get('id'); const n = p ? parseInt(p, 10) : 1; return (Number.isInteger(n) && n >= 1 && n <= items.length) ? n - 1 : 0; })();
       displayItem(currentIndex);
       resetNotes();
     }
 
     function prevConundrum() {
       if (!items.length) return;
-      currentIndex = (() => { const p = new URLSearchParams(window.location.search).get('id'); const n = p ? parseInt(p, 10) : 1; return (Number.isInteger(n) && n >= 1 && n <= conundrums.length) ? n - 1 : 0; })();
+      currentIndex = (() => { const p = new URLSearchParams(window.location.search).get('id'); const n = p ? parseInt(p, 10) : 1; return (Number.isInteger(n) && n >= 1 && n <= items.length) ? n - 1 : 0; })();
       displayItem(currentIndex);
       resetNotes();
     }
