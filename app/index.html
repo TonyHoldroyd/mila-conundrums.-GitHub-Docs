@@ -888,6 +888,12 @@
       if (typeof displayItem === "function") displayItem(currentIndex);
     }
 
+    if (typeof currentIndex === "number") {
+      const counterEl = document.getElementById("counter");
+      if (counterEl) {
+        counterEl.textContent = `${currentIndex + 1} / ${items.length}`;
+      }
+    }
     const nextBtn = findNextButton();
     if (!nextBtn) return;
 
