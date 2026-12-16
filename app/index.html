@@ -324,7 +324,37 @@
       font-size: 0.82rem;
       font-weight: 700;
     }
-  </style>
+  
+/* === NOTE3_ANSWER_FIT_V2 === */
+.note-3 {
+  max-height: 74vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.note-3 .answer-block {
+  margin: auto 0;
+  padding-bottom: 12px;
+}
+
+.note-3 .answer-en,
+.note-3 #a-en {
+  font-size: clamp(1.05rem, 3.2vw, 1.45rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.note-3 .answer-uk,
+.note-3 #a-uk {
+  font-size: clamp(1.0rem, 3.0vw, 1.35rem);
+  line-height: 1.25;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* === END_NOTE3_ANSWER_FIT_V2 === */
+</style>
 </head>
 <body>
 
@@ -506,6 +536,21 @@
       document.getElementById('a-en').textContent = item.answer_en || '';
       document.getElementById('a-uk').textContent = item.answer_uk || '';
       document.getElementById('counter').textContent = `${idx + 1} / ${items.length}`;
+      const aEn = document.getElementById('a-en');
+      const aUk = document.getElementById('a-uk');
+      const combinedLen = ((item.answer_en || '').length + (item.answer_uk || '').length);
+      if (aEn && aUk) {
+        if (combinedLen > 240) {
+          aEn.style.fontSize = '0.96rem';
+          aUk.style.fontSize = '0.92rem';
+        } else if (combinedLen > 140) {
+          aEn.style.fontSize = '1.15rem';
+          aUk.style.fontSize = '1.08rem';
+        } else {
+          aEn.style.fontSize = '';
+          aUk.style.fontSize = '';
+        }
+      }
 
       buildAudioButtons('q-audio-controls', [
         { label: 'EN', src: item.audio_q_en },
@@ -552,14 +597,14 @@
 
     function nextConundrum() {
       if (!items.length) return;
-      currentIndex = (() => { const p = new URLSearchParams(window.location.search).get('id'); const n = p ? parseInt(p, 10) : 1; return (Number.isInteger(n) && n >= 1 && n <= items.length) ? n - 1 : 0; })();
+      currentIndex = (currentIndex + 1) % items.length;
       displayItem(currentIndex);
       resetNotes();
     }
 
     function prevConundrum() {
       if (!items.length) return;
-      currentIndex = (() => { const p = new URLSearchParams(window.location.search).get('id'); const n = p ? parseInt(p, 10) : 1; return (Number.isInteger(n) && n >= 1 && n <= items.length) ? n - 1 : 0; })();
+      currentIndex = (currentIndex - 1 + items.length) % items.length;
       displayItem(currentIndex);
       resetNotes();
     }
