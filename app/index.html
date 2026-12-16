@@ -806,21 +806,54 @@
   }
   #midnight-status {
     font-size: 0.78rem;
-    opacity: 0.8;
+    opacity: 0.85;
     margin-top: 6px;
     text-align: center;
   }
 </style>
 <script>
 (function () {
-  const STORAGE_KEY = "conundrums_last_next_day_v1";
+  // Configurable launch date (YYYY-MM-DD in user's local calendar).
+  // Day 0 (LAUNCH_DATE) -> Conundrum #1 (index 0); Day 1 -> #2 (index 1), etc.
+  const LAUNCH_DATE_STR = "2026-12-16";
+  const MS_PER_DAY = 86400000;
 
-  function getLocalDayKey(d = new Date()) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+  function parseLocalYMD(ymd) {
+    const parts = String(ymd || "").split("-").map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+    return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0);
   }
+
+  function getEffectiveToday() {
+    // Optional ?date=YYYY-MM-DD query param lets you preview future/past days without waiting
+    const override = new URLSearchParams(window.location.search).get("date");
+    const parsedOverride = parseLocalYMD(override);
+    if (parsedOverride) return parsedOverride;
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+  }
+
+  function getMaxUnlockedIndex(total) {
+    if (!total || total <= 0) return 0;
+    const launchMidnight = parseLocalYMD(LAUNCH_DATE_STR);
+    if (!launchMidnight) return 0;
+    const todayMidnight = getEffectiveToday();
+    const diffDays = Math.floor((todayMidnight.getTime() - launchMidnight.getTime()) / MS_PER_DAY);
+    if (diffDays <= 0) return 0;
+    return Math.min(diffDays, total - 1);
+  }
+
+  window.getInitialConundrumIndex = function (total) {
+    const maxIdx = getMaxUnlockedIndex(total);
+    const idParam = new URLSearchParams(window.location.search).get("id");
+    if (idParam) {
+      const parsed = parseInt(idParam, 10);
+      if (Number.isInteger(parsed) && parsed >= 1 && parsed <= total) {
+        return Math.min(parsed - 1, maxIdx);
+      }
+    }
+    return maxIdx;
+  };
 
   function msUntilNextMidnight(d = new Date()) {
     const nextMidnight = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0, 0);
@@ -846,52 +879,87 @@
     return el;
   }
 
-  function syncNextButtonLock() {
+  function syncDailyState() {
+    if (typeof items === "undefined" || !Array.isArray(items) || !items.length) return;
+    const maxIdx = getMaxUnlockedIndex(items.length);
+
+    if (typeof currentIndex === "number" && currentIndex > maxIdx) {
+      currentIndex = maxIdx;
+      if (typeof displayItem === "function") displayItem(currentIndex);
+    }
+
     const nextBtn = findNextButton();
     if (!nextBtn) return;
 
-    const today = getLocalDayKey();
-    const lastUsed = localStorage.getItem(STORAGE_KEY);
-    const locked = lastUsed === today;
+    const atLatestLive = typeof currentIndex === "number" ? currentIndex >= maxIdx : true;
+    const moreRemaining = maxIdx < items.length - 1;
+    const locked = atLatestLive;
 
     nextBtn.disabled = locked;
     nextBtn.setAttribute("aria-disabled", locked ? "true" : "false");
 
     const statusEl = ensureStatusEl(nextBtn);
     if (statusEl) {
-      statusEl.textContent = locked
-        ? "Next conundrum unlocks at midnight (00:00)."
-        : "";
+      if (locked && moreRemaining) {
+        statusEl.textContent = "Next conundrum unlocks at midnight (00:00).";
+      } else if (locked && !moreRemaining) {
+        statusEl.textContent = "You're caught up with all live conundrums.";
+      } else {
+        statusEl.textContent = "";
+      }
     }
   }
 
-  const origNext = typeof window.nextConundrum === "function" ? window.nextConundrum : null;
+  // Wrap displayItem, nextConundrum, and prevConundrum so daily limits and button state always stay in sync
+  if (typeof displayItem === "function") {
+    const origDisplay = displayItem;
+    displayItem = function (idx) {
+      const maxIdx = Array.isArray(items) ? getMaxUnlockedIndex(items.length) : idx;
+      const clamped = Math.max(0, Math.min(idx, maxIdx));
+      currentIndex = clamped;
+      origDisplay(clamped);
+      syncDailyState();
+    };
+  }
+
   window.nextConundrum = function () {
-    const today = getLocalDayKey();
-    if (localStorage.getItem(STORAGE_KEY) === today) {
-      syncNextButtonLock();
+    if (typeof items === "undefined" || !Array.isArray(items) || !items.length) return;
+    const maxIdx = getMaxUnlockedIndex(items.length);
+    if (currentIndex >= maxIdx) {
+      syncDailyState();
       return;
     }
-    if (origNext) {
-      origNext();
-    }
-    localStorage.setItem(STORAGE_KEY, today);
-    syncNextButtonLock();
+    currentIndex = Math.min(currentIndex + 1, maxIdx);
+    displayItem(currentIndex);
+    if (typeof resetNotes === "function") resetNotes();
+  };
+
+  window.prevConundrum = function () {
+    if (typeof items === "undefined" || !Array.isArray(items) || !items.length) return;
+    const maxIdx = getMaxUnlockedIndex(items.length);
+    currentIndex = currentIndex > 0 ? currentIndex - 1 : maxIdx;
+    displayItem(currentIndex);
+    if (typeof resetNotes === "function") resetNotes();
   };
 
   function scheduleMidnightRefresh() {
     const delay = msUntilNextMidnight();
     setTimeout(() => {
-      syncNextButtonLock();
+      if (typeof items !== "undefined" && Array.isArray(items) && items.length) {
+        const newMax = getMaxUnlockedIndex(items.length);
+        currentIndex = newMax;
+        displayItem(currentIndex);
+        if (typeof resetNotes === "function") resetNotes();
+      }
       scheduleMidnightRefresh();
     }, Math.min(delay, 2147483647));
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    syncNextButtonLock();
+    syncDailyState();
     scheduleMidnightRefresh();
   });
-  setTimeout(syncNextButtonLock, 200);
+  setTimeout(syncDailyState, 250);
 })();
 </script>
 <!-- === END_MIDNIGHT_NEXT_GATE_V1 ===
