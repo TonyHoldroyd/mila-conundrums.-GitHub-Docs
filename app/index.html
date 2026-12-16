@@ -798,5 +798,102 @@
     });
   })();
 </script>
+<!-- === MIDNIGHT_NEXT_GATE_V1 ===
+<style>
+  .nav-btn[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  #midnight-status {
+    font-size: 0.78rem;
+    opacity: 0.8;
+    margin-top: 6px;
+    text-align: center;
+  }
+</style>
+<script>
+(function () {
+  const STORAGE_KEY = "conundrums_last_next_day_v1";
+
+  function getLocalDayKey(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function msUntilNextMidnight(d = new Date()) {
+    const nextMidnight = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0, 0);
+    return Math.max(250, nextMidnight.getTime() - d.getTime());
+  }
+
+  function findNextButton() {
+    const buttons = Array.from(document.querySelectorAll("button"));
+    return buttons.find((b) => {
+      const attr = (b.getAttribute("onclick") || "").toLowerCase();
+      const txt = (b.textContent || "").toLowerCase();
+      return attr.includes("nextconundrum") || txt.includes("next");
+    }) || null;
+  }
+
+  function ensureStatusEl(nextBtn) {
+    let el = document.getElementById("midnight-status");
+    if (!el && nextBtn && nextBtn.parentElement) {
+      el = document.createElement("div");
+      el.id = "midnight-status";
+      nextBtn.parentElement.insertAdjacentElement("afterend", el);
+    }
+    return el;
+  }
+
+  function syncNextButtonLock() {
+    const nextBtn = findNextButton();
+    if (!nextBtn) return;
+
+    const today = getLocalDayKey();
+    const lastUsed = localStorage.getItem(STORAGE_KEY);
+    const locked = lastUsed === today;
+
+    nextBtn.disabled = locked;
+    nextBtn.setAttribute("aria-disabled", locked ? "true" : "false");
+
+    const statusEl = ensureStatusEl(nextBtn);
+    if (statusEl) {
+      statusEl.textContent = locked
+        ? "Next conundrum unlocks at midnight (00:00)."
+        : "";
+    }
+  }
+
+  const origNext = typeof window.nextConundrum === "function" ? window.nextConundrum : null;
+  window.nextConundrum = function () {
+    const today = getLocalDayKey();
+    if (localStorage.getItem(STORAGE_KEY) === today) {
+      syncNextButtonLock();
+      return;
+    }
+    if (origNext) {
+      origNext();
+    }
+    localStorage.setItem(STORAGE_KEY, today);
+    syncNextButtonLock();
+  };
+
+  function scheduleMidnightRefresh() {
+    const delay = msUntilNextMidnight();
+    setTimeout(() => {
+      syncNextButtonLock();
+      scheduleMidnightRefresh();
+    }, Math.min(delay, 2147483647));
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    syncNextButtonLock();
+    scheduleMidnightRefresh();
+  });
+  setTimeout(syncNextButtonLock, 200);
+})();
+</script>
+<!-- === END_MIDNIGHT_NEXT_GATE_V1 ===
 </body>
 </html>
